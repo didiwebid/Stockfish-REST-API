@@ -1,0 +1,25 @@
+[Unit]
+Description=Stockfish REST API Server
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/stockfish-api/src
+ExecStart=/opt/stockfish-api/src/stockfish-api
+Restart=always
+RestartSec=5
+Environment=STOCKFISH_POOL_SIZE=4
+Environment=PORT=57015
+StandardOutput=journal
+StandardError=journal
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/stockfish-api
+
+[Install]
+WantedBy=multi-user.target
