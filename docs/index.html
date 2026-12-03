@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stockfish API - Documentation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♟️</text></svg>">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="index.html">♟️ Stockfish API</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Documentation</a></li>
+                <li><a href="api-test.html">API Test</a></li>
+                <li><a href="examples.html">Examples</a></li>
+                <li><a href="health.html">Health Check</a></li>
+                <li><a href="https://github.com/didiwebid/Stockfish-REST-API" target="_blank">GitHub Repo</a></li>
+                <li><a href="https://chess.didi.web.id" target="_blank">Chess App</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Stockfish Chess Engine API</h1>
+            <p class="subtitle">Advanced chess analysis through a simple REST API</p>
+            <div class="version-badge">v1.0.0</div>
+        </section>
+
+        <section class="quick-start">
+            <h2>Quick Start</h2>
+            <div class="card">
+                <h3>Example Request</h3>
+                <div class="code-block">
+                    <pre id="example-code"><code>curl -X POST https://stockfish-api.didi.web.id/api/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "depth": 15}'</code></pre>
+                    <button class="copy-btn" title="Copy to clipboard" data-copy="curl -X POST https://stockfish-api.didi.web.id/api/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "depth": 15}'">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="endpoints">
+            <h2>Endpoints</h2>
+            
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <h3>/</h3>
+                </div>
+                <p>Returns this documentation page.</p>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <h3>/health</h3>
+                </div>
+                <p>Health check endpoint to verify the API is running.</p>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <h3>/api/v1/analyze</h3>
+                </div>
+                <p>Analyze a chess position using the Stockfish engine. This is the main endpoint for chess analysis.</p>
+                
+                <h4>Request Body Parameters</h4>
+                <table class="param-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Type</th>
+                            <th>Required</th>
+                            <th>Default</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>fen</code></td>
+                            <td>string</td>
+                            <td>Yes</td>
+                            <td>-</td>
+                            <td>Forsyth-Edwards Notation position string</td>
+                        </tr>
+                        <tr>
+                            <td><code>depth</code></td>
+                            <td>int</td>
+                            <td>No</td>
+                            <td>15</td>
+                            <td>Search depth for the engine</td>
+                        </tr>
+                        <tr>
+                            <td><code>multipv</code></td>
+                            <td>int</td>
+                            <td>No</td>
+                            <td>1</td>
+                            <td>Number of best lines to return (max: 10)</td>
+                        </tr>
+                        <tr>
+                            <td><code>time</code></td>
+                            <td>int</td>
+                            <td>No</td>
+                            <td>1000</td>
+                            <td>Search time in milliseconds</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <h3>/api/v1/evaluate</h3>
+                </div>
+                <p>Alias for /api/v1/analyze. Same functionality with different endpoint name.</p>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method ws">WS</span>
+                    <h3>/ws</h3>
+                </div>
+                <p>WebSocket endpoint for real-time analysis. Allows continuous position evaluation and analysis updates.</p>
+            </div>
+        </section>
+
+        <section class="response">
+            <h2>Response Format</h2>
+            <div class="code-block">
+                <pre id="response-example"><code>{
+  "best_move": "e2e4",
+  "evaluations": [
+    {"depth": 1, "score": {"cp": 0}},
+    {"depth": 2, "score": {"cp": 15}},
+    {"depth": 3, "score": {"cp": 28}}
+  ],
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "ponder": "e7e5"
+}</code></pre>
+                <button class="copy-btn" title="Copy to clipboard" data-copy='{
+  "best_move": "e2e4",
+  "evaluations": [
+    {"depth": 1, "score": {"cp": 0}},
+    {"depth": 2, "score": {"cp": 15}},
+    {"depth": 3, "score": {"cp": 28}}
+  ],
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "ponder": "e7e5"
+}'>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                        <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                    </svg>
+                </button>
+            </div>
+
+            <h4>Response Fields</h4>
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>best_move</code></td>
+                        <td>string</td>
+                        <td>Best move in UCI format (e.g., "e2e4")</td>
+                    </tr>
+                    <tr>
+                        <td><code>evaluations</code></td>
+                        <td>array</td>
+                        <td>Evaluation scores at each search depth</td>
+                    </tr>
+                    <tr>
+                        <td><code>fen</code></td>
+                        <td>string</td>
+                        <td>The input FEN position (echoed back)</td>
+                    </tr>
+                    <tr>
+                        <td><code>ponder</code></td>
+                        <td>string</td>
+                        <td>Ponder move in UCI format for the opponent's response</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="fen-format">
+            <h2>FEN Format (Forsyth-Edwards Notation)</h2>
+            <p>FEN is the standard notation for describing a chess position. It consists of six fields separated by spaces:</p>
+            
+            <div class="code-block">
+                <pre id="fen-example"><code>rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</code></pre>
+                <button class="copy-btn" title="Copy to clipboard" data-copy="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                        <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="fen-explained">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1. Piece Placement</td>
+                            <td>Chess pieces on the board (lowercase black, uppercase white). Numbers represent empty squares.</td>
+                        </tr>
+                        <tr>
+                            <td>2. Active Color</td>
+                            <td><code>w</code> = White to move, <code>b</code> = Black to move</td>
+                        </tr>
+                        <tr>
+                            <td>3. Castling Availability</td>
+                            <td><code>K</code>, <code>Q</code>, <code>k</code>, <code>q</code> = available castling rights. <code>-</code> = no castling available</td>
+                        </tr>
+                        <tr>
+                            <td>4. En Passant Target</td>
+                            <td>Target square for en passant capture, or <code>-</code> if none</td>
+                        </tr>
+                        <tr>
+                            <td>5. Halfmove Clock</td>
+                            <td>Number of halfmoves since last pawn move or capture (for 50-move rule)</td>
+                        </tr>
+                        <tr>
+                            <td>6. Fullmove Number</td>
+                            <td>Current move number (starts at 1, increment after Black's move)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="health-check">
+            <h2>Health Check</h2>
+            <p>Verify the API is operational:</p>
+            <div class="code-block">
+                <pre id="health-code"><code>curl -X GET https://stockfish-api.didi.web.id/health</code></pre>
+                <button class="copy-btn" title="Copy to clipboard" data-copy="curl -X GET https://stockfish-api.didi.web.id/health">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                        <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <section class="rate-limiting">
+            <h2>Rate Limiting</h2>
+            <p>This API uses CORS and has no strict rate limits. For heavy usage, consider:</p>
+            <ul>
+                <li>Caching results for identical positions</li>
+                <li>Using reasonable depth values (15-20 is usually sufficient)</li>
+                <li>Limiting concurrent requests</li>
+            </ul>
+        </section>
+
+        <section class="error-handling">
+            <h2>Error Handling</h2>
+            <p>The API returns appropriate HTTP status codes:</p>
+            <table class="param-table">
+                <thead>
+                    <tr>
+                        <th>Status Code</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>200</td>
+                        <td>Success - Request processed successfully</td>
+                    </tr>
+                    <tr>
+                        <td>400</td>
+                        <td>Bad Request - Invalid FEN or missing parameters</td>
+                    </tr>
+                    <tr>
+                        <td>429</td>
+                        <td>Too Many Requests - Rate limit exceeded</td>
+                    </tr>
+                    <tr>
+                        <td>500</td>
+                        <td>Internal Server Error - Engine or server error</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 <a href="https://github.com/didiwebid" target="_blank">Didi Wahyudi</a></p>
+    </footer>
+
+    <script src="scripts.js"></script>
+</body>
+</html>

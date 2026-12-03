@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - Stockfish</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♟️</text></svg>">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="index.html">♟️ Stockfish API</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Documentation</a></li>
+                <li><a href="api-test.html" class="active">API Test</a></li>
+                <li><a href="examples.html">Examples</a></li>
+                <li><a href="health.html">Health Check</a></li>
+                <li><a href="https://github.com/didiwebid/Stockfish-REST-API" target="_blank">GitHub Repo</a></li>
+                <li><a href="https://chess.didi.web.id" target="_blank">Chess App</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>API Test Form</h1>
+            <p>Test the Stockfish API directly from this page</p>
+        </section>
+
+        <section class="api-test">
+            <div class="card">
+                <div id="board" style="width: 400px; margin: 0 auto 1rem;"></div>
+                <h2>Analyze Position</h2>
+                
+                <div class="form-group">
+                    <label for="fen-input">FEN Position</label>
+                    <textarea id="fen-input" rows="2" placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1">rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</textarea>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                        <button class="preset-btn" data-fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1">Start</button>
+                        <button class="preset-btn" data-fen="r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4">Italian</button>
+                        <button class="preset-btn" data-fen="r3k2r/ppp2ppp/2n5/3qp3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5">QGD</button>
+                        <button class="preset-btn" data-fen="r1bq1rk1/pp2bppp/2n2n2/2p4q/2B1P3/2N2N2/PPPP1PPP/R1BQ1RK1 w - - 0 10">Sicilian</button>
+                        <button class="preset-btn" data-fen="r1bqkb1r/pppp1ppp/5n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4">Fool Mate</button>
+                        <button class="preset-btn" data-fen="r1bq1rk1/pppn1ppp/4bn2/2p2B2/2P1P3/2N2N2/PP1P1PPP/R1BQK2R w KQ - 2 6">Scholar</button>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="depth-input">Depth <span class="small">(optional)</span></label>
+                        <input type="number" id="depth-input" value="15" min="1" max="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="time-input">Time (ms) <span class="small">(optional)</span></label>
+                        <input type="number" id="time-input" value="1000" min="100" step="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="multipv-input">MultiPV <span class="small">(max 10)</span></label>
+                        <input type="number" id="multipv-input" value="1" min="1" max="10">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="analyze-btn">Analyze Position</button>
+
+                <div class="loading" id="loading-indicator" style="display: none;">
+                    <div class="spinner"></div>
+                    <span>Analyzing...</span>
+                </div>
+
+                <div class="result-section" id="result-section" style="display: none;">
+                    <h3>Results</h3>
+                    
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <span class="label">Best Move:</span>
+                            <span class="value" id="result-best-move">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">Ponder:</span>
+                            <span class="value" id="result-ponder">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">Evaluations:</span>
+                            <span class="value" id="result-count">-</span>
+                        </div>
+                    </div>
+
+                    <h4>Evaluation Details</h4>
+                    <div class="evaluation-table-container">
+                        <table class="evaluation-table">
+                            <thead>
+                                <tr>
+                                    <th>Depth</th>
+                                    <th>Score</th>
+                                    <th>Moves</th>
+                                    <th>Explanation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="evaluation-tbody">
+                                <tr><td colspan="3">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <button class="btn btn-secondary" id="copy-result">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                        Copy Result
+                    </button>
+                </div>
+
+                <div class="error-message" id="error-message" style="display: none;"></div>
+            </div>
+        </section>
+
+        <section class="presets">
+            <h2>Popular Positions</h2>
+            <div class="presets-grid">
+                <button class="preset-position" data-fen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1">
+                    <span class="preset-name">Starting Position</span>
+                </button>
+                <button class="preset-position" data-fen="r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4">
+                    <span class="preset-name">Italian Game</span>
+                </button>
+                <button class="preset-position" data-fen="r3k2r/ppp2ppp/2n5/3qp3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5">
+                    <span class="preset-name">Queen's Gambit Declined</span>
+                </button>
+                <button class="preset-position" data-fen="r1bq1rk1/pp2bppp/2n2n2/2p4q/2B1P3/2N2N2/PPPP1PPP/R1BQ1RK1 w - - 0 10">
+                    <span class="preset-name">Sicilian Defense</span>
+                </button>
+                <button class="preset-position" data-fen="r1bqkb1r/pppp1ppp/5n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4">
+                    <span class="preset-name">Fool's Mate (Early)</span>
+                </button>
+                <button class="preset-position" data-fen="r1bq1rk1/pppn1ppp/4bn2/2p2B2/2P1P3/2N2N2/PP1P1PPP/R1BQK2R w KQ - 2 6">
+                    <span class="preset-name">Scholar's Mate</span>
+                </button>
+                <button class="preset-position" data-fen="r2q1rk1/pp2bppp/2n2n2/2b5/2B1P3/2N2N2/PPPP1PPP/R1BQ1RK1 w - - 0 10">
+                    <span class="preset-name">Ruy Lopez</span>
+                </button>
+                <button class="preset-position" data-fen="r1bqkbnr/ppp1pppp/8/3p4/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 1 3">
+                    <span class="preset-name">French Defense</span>
+                </button>
+                <button class="preset-position" data-fen="r1bqkbnr/pppp1ppp/2n5/1N2p3/4P3/5N2/PPPP1PPP/R1BQKB1R w KQkq - 1 3">
+                    <span class="preset-name">Scotch Game</span>
+                </button>
+                <button class="preset-position" data-fen="r1bqkbnr/pppp1ppp/2n5/4p3/3NP3/6P1/PPP1P1P1/RNBQKB1R b KQkq - 1 3">
+                    <span class="preset-name">Caro-Kann Defense</span>
+                </button>
+                <button class="preset-position" data-fen="r1bq1rk1/ppp2ppp/2n3p1/3p4/2b1P3/2N2N2/PPPP1PPP/R1BQ1RK1 w - - 0 8">
+                    <span class="preset-name">English Opening</span>
+                </button>
+                <button class="preset-position" data-fen="r1bqkb1r/pp2pppp/2n2n2/2bp4/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 4">
+                    <span class="preset-name">Nimzo-Indian Defense</span>
+                </button>
+                <button class="preset-position" data-fen="rnbq1rk1/pp1b1ppp/2n2n2/3p4/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQ - 1 7">
+                    <span class="preset-name">Petrov Defense</span>
+                </button>
+                <button class="preset-position" data-fen="r1bq1rk1/ppp1bppp/2n2n2/3p4/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQ - 2 6">
+                    <span class="preset-name">Bishop's Opening</span>
+                </button>
+                <button class="preset-position" data-fen="r1bqkbnr/ppp1pppp/8/p1p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 1 2">
+                    <span class="preset-name">Advance French</span>
+                </button>
+                <button class="preset-position" data-fen="r1bqkbnr/pppr1ppp/2n5/3p4/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 w KQ - 1 4">
+                    <span class="preset-name">Tarrasch French</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 <a href="https://github.com/didiwebid" target="_blank">Didi Wahyudi</a></p>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="scripts.js"></script>
+</body>
+</html>

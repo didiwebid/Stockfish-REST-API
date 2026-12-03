@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examples - Stockfish API</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♟️</text></svg>">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="index.html">♟️ Stockfish API</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Documentation</a></li>
+                <li><a href="api-test.html">API Test</a></li>
+                <li><a href="examples.html" class="active">Examples</a></li>
+                <li><a href="health.html">Health Check</a></li>
+                <li><a href="https://github.com/didiwebid/Stockfish-REST-API" target="_blank">GitHub Repo</a></li>
+                <li><a href="https://chess.didi.web.id" target="_blank">Chess App</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Usage Examples</h1>
+            <p>Practical examples for various programming languages and use cases</p>
+        </section>
+
+        <section class="examples-section">
+            <h2>cURL Examples</h2>
+            
+            <div class="example-card">
+                <h3>Starting Position Analysis</h3>
+                <div class="code-block">
+                    <pre id="curl-start"><code>curl -X POST https://stockfish-api.didi.web.id/api/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "depth": 15}'</code></pre>
+                    <button class="copy-btn" title="Copy to clipboard" data-copy="curl -X POST https://stockfish-api.didi.web.id/api/v1/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{\"fen\": \"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1\", \"depth\": 15}'">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="example-card">
+                <h3>MultiPV Analysis</h3>
+                <div class="code-block">
+                    <pre id="curl-multipv"><code>curl -X POST https://stockfish-api.didi.web.id/api/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4", "depth": 12, "multipv": 3}'</code></pre>
+                    <button class="copy-btn" title="Copy to clipboard" data-copy="curl -X POST https://stockfish-api.didi.web.id/api/v1/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{\"fen\": \"r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4\", \"depth\": 12, \"multipv\": 3}'">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="example-card">
+                <h3>Time-based Analysis</h3>
+                <div class="code-block">
+                    <pre id="curl-time"><code>curl -X POST https://stockfish-api.didi.web.id/api/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"fen": "r3k2r/ppp2ppp/2n5/3qp3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5", "time": 5000}'</code></pre>
+                    <button class="copy-btn" title="Copy to clipboard" data-copy="curl -X POST https://stockfish-api.didi.web.id/api/v1/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{\"fen\": \"r3k2r/ppp2ppp/2n5/3qp3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5\", \"time\": 5000}'">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="examples-section">
+            <h2>JavaScript (Fetch API)</h2>
+            
+            <div class="example-card">
+                <h3>Basic Analysis</h3>
+                <div class="code-block">
+                    <pre id="js-fetch"><code>const analyzePosition = async (fen, depth = 15) => {
+  const response = await fetch('https://stockfish-api.didi.web.id/api/v1/analyze', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ fen, depth })
+  });
+  
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+  
+  const data = await response.json();
+  return data;
+};
+
+// Usage
+const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const result = await analyzePosition(fen);
+console.log(result);</code></pre>
+                    <button class="copy-btn" title="Copy to clipboard" data-copy="const analyzePosition = async (fen, depth = 15) => {
+  const response = await fetch('https://stockfish-api.didi.web.id/api/v1/analyze', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ fen, depth })
+  });
+  
+  if (!response.ok) {
+    throw new Error('HTTP error! status: ' + response.status);
+  }
+  
+  const data = await response.json();
+  return data;
+};
+
+// Usage
+const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const result = await analyzePosition(fen);
+console.log(result);">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="example-card">
+                <h3>MultiPV Analysis</h3>
+                <div class="code-block">
+                    <pre id="js-multipv"><code>const multiPVAnalysis = async (fen, multipv = 3, depth = 12) => {
+  const response = await fetch('https://stockfish-api.didi.web.id/api/v1/analyze', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ fen, depth, multipv })
+  });
+  
+  const data = await response.json();
+  return data;
+};
+
+// Get top 3 best moves
+const result = await multiPVAnalysis('r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', 3);
+result.evaluations.forEach(eval => {
+  console.log(`Depth ${eval.depth}: ${eval.score_cp || eval.score_mate} centipawns`);
+});</code></pre>
+                    <button class="copy-btn" title="Copy to clipboard" data-copy="const multiPVAnalysis = async (fen, multipv = 3, depth = 12) => {
+  const response = await fetch('https://stockfish-api.didi.web.id/api/v1/analyze', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ fen, depth, multipv })
+  });
+  
+  const data = await response.json();
+  return data;
+};
+
+// Get top 3 best moves
+const result = await multiPVAnalysis('r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', 3);
+result.evaluations.forEach(eval => {
+  console.log('Depth ' + eval.depth + ': ' + (eval.score_cp || eval.score_mate) + ' centipawns');
+});">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="examples-section">
+            <h2>Python (requests)</h2>
+            
+            <div class="example-card">
+                <h3>Basic Analysis</h3>
+                <div class="code-block">
+                    <pre id="python-requests"><code>import requests
+import json
+
+def analyze_position(fen, depth=15, multipv=1, time=1000):
+    """Analyze a chess position using the Stockfish API."""
+    url = 'https://stockfish-api.didi.web.id/api/v1/analyze'
+    
+    payload = {
+        'fen': fen,
+        'depth': depth,
+        'multipv': multipv,
+        'time': time
+    }
+    
+    try:
+        response = requests.post(url, json=payload)
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.RequestException as e:
+        print(f'Error: {e}')
+        return None
+
+# Example usage
+fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+result = analyze_position(fen, depth=15)
+
+if result:
+    print(f\"Best move: {result['best_move']}\")
+    print(f\"Ponder: {result['ponder']}\")
+    for eval in result['evaluations']:
+        print(f\"Depth {eval['depth']}: {eval['score_cp']}\")</code></pre>
+                    <button class="copy-btn" title="Copy to clipboard" data-copy="import requests
+import json
+
+def analyze_position(fen, depth=15, multipv=1, time=1000):
+    url = 'https://stockfish-api.didi.web.id/api/v1/analyze'
+    
+    payload = {
+        'fen': fen,
+        'depth': depth,
+        'multipv': multipv,
+        'time': time
+    }
+    
+    try:
+        response = requests.post(url, json=payload)
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.RequestException as e:
+        print('Error: ' + str(e))
+        return None
+
+fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+result = analyze_position(fen, depth=15)
+
+if result:
+    print('Best move: ' + result['best_move'])
+    print('Ponder: ' + result['ponder'])
+    for eval in result['evaluations']:
+        print('Depth ' + str(eval['depth']) + ': ' + str(eval['score_cp']))">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="examples-section">
+            <h2>Node.js (axios)</h2>
+            
+            <div class="example-card">
+                <h3>Async/Await with axios</h3>
+                <div class="code-block">
+                    <pre id="nodejs-axios"><code>const axios = require('axios');
+
+async function analyzePosition(fen, options = {}) {
+  const { depth = 15, multipv = 1, time = 1000 } = options;
+  
+  const response = await axios.post(
+    'https://stockfish-api.didi.web.id/api/v1/analyze',
+    { fen, depth, multipv, time },
+    { headers: { 'Content-Type': 'application/json' } }
+  );
+  
+  return response.data;
+}
+
+// Usage example
+(async () => {
+  try {
+    const fen = 'r3k2r/ppp2ppp/2n5/3qp3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5';
+    const result = await analyzePosition(fen, { depth: 12, multipv: 3 });
+    
+    console.log('Best move:', result.best_move);
+    console.log('Ponder:', result.ponder);
+    
+    result.evaluations.forEach(e => {
+      console.log(`Depth ${e.depth}: CP ${e.score.cp}`);
+    });
+  } catch (error) {
+    console.error('Error:', error.message);
+  }
+})();</code></pre>
+                    <button class="copy-btn" title="Copy to clipboard" data-copy="const axios = require('axios');
+
+async function analyzePosition(fen, options = {}) {
+  const { depth = 15, multipv = 1, time = 1000 } = options;
+  
+  const response = await axios.post(
+    'https://stockfish-api.didi.web.id/api/v1/analyze',
+    { fen, depth, multipv, time },
+    { headers: { 'Content-Type': 'application/json' } }
+  );
+  
+  return response.data;
+}
+
+(async () => {
+  try {
+    const fen = 'r3k2r/ppp2ppp/2n5/3qp3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5';
+    const result = await analyzePosition(fen, { depth: 12, multipv: 3 });
+    console.log('Best move:', result.best_move);
+    console.log('Ponder:', result.ponder);
+    result.evaluations.forEach(e => {
+      console.log('Depth ' + e.depth + ': CP ' + e.score.cp);
+    });
+  } catch (error) {
+    console.error('Error:', error.message);
+  }
+})();">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="examples-section">
+            <h2>WebSocket Real-time Analysis</h2>
+            
+            <div class="example-card">
+                <h3>JavaScript WebSocket Client</h3>
+                <div class="code-block">
+                    <pre id="ws-example"><code>// Connect to WebSocket for real-time analysis
+const wsUrl = 'wss://stockfish-api.didi.web.id/ws';
+const socket = new WebSocket(wsUrl);
+
+socket.onopen = () => {
+  console.log('Connected to Stockfish WebSocket');
+  
+  // Send analysis request
+  const request = {
+    type: 'analyze',
+    fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+    depth: 15
+  };
+  socket.send(JSON.stringify(request));
+};
+
+socket.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+  
+  if (data.type === 'analysis') {
+    console.log('Best move:', data.best_move);
+    console.log('Evaluation:', data.evaluation);
+  }
+};
+
+socket.onerror = (error) => {
+  console.error('WebSocket error:', error);
+};
+
+socket.onclose = () => {
+  console.log('WebSocket connection closed');
+};</code></pre>
+                    <button class="copy-btn" title="Copy to clipboard" data-handle="ws-close">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="error-handling-examples">
+            <h2>Error Handling</h2>
+            
+            <div class="example-card">
+                <h3>Handling API Errors</h3>
+                <div class="code-block">
+                    <pre id="error-handling"><code>// JavaScript example with comprehensive error handling
+async function fetchAnalysis(fen, options = {}) {
+  const url = 'https://stockfish-api.didi.web.id/api/v1/analyze';
+  
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fen, ...options })
+    });
+    
+    if (!response.ok) {
+      // Handle different error types
+      switch (response.status) {
+        case 400:
+          throw new Error('Invalid FEN notation or missing parameters');
+        case 429:
+          throw new Error('Rate limit exceeded. Please try again later.');
+        case 500:
+          throw new Error('Server error. Please try again.');
+        default:
+          throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+    }
+    
+    return await response.json();
+    
+  } catch (error) {
+    if (error instanceof TypeError) {
+      console.error('Network error:', error.message);
+    }
+    throw error;
+  }
+}
+
+// Usage with try-catch
+try {
+  const result = await fetchAnalysis('invalid-fen');
+} catch (error) {
+  console.error('Analysis failed:', error.message);
+}</code></pre>
+                    <button class="copy-btn" title="Copy to clipboard" data-copy="async function fetchAnalysis(fen, options = {}) {
+  const url = 'https://stockfish-api.didi.web.id/api/v1/analyze';
+  
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fen, ...options })
+    });
+    
+    if (!response.ok) {
+      switch (response.status) {
+        case 400:
+          throw new Error('Invalid FEN notation or missing parameters');
+        case 429:
+          throw new Error('Rate limit exceeded. Please try again later.');
+        case 500:
+          throw new Error('Server error. Please try again.');
+        default:
+          throw new Error('HTTP error! Status: ' + response.status);
+      }
+    }
+    
+    return await response.json();
+  } catch (error) {
+    if (error instanceof TypeError) {
+      console.error('Network error:', error.message);
+    }
+    throw error;
+  }
+}
+
+try {
+  const result = await fetchAnalysis('invalid-fen');
+} catch (error) {
+  console.error('Analysis failed:', error.message);
+}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2m-3 4V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2"></path>
+                            <rect x="9" y="15" width="6" height="6" rx="2"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 <a href="https://github.com/didiwebid" target="_blank">Didi Wahyudi</a></p>
+    </footer>
+
+    <script src="scripts.js"></script>
+</body>
+</html>
