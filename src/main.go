@@ -3,6 +3,8 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -17,6 +19,7 @@ import (
 
 	"github.com/gorilla/mux"
 	"github.com/gorilla/websocket"
+	"github.com/redis/go-redis/v9"
 )
 
 const (
@@ -378,8 +381,9 @@ type HealthResponse struct {
 
 // Server holds the HTTP server and engine pool
 type Server struct {
-	pool *EnginePool
-	router *mux.Router
+	pool        *EnginePool
+	router      *mux.Router
+	redisClient *redis.Client
 }
 
 func NewServer(poolSize int) (*Server, error) {
@@ -388,9 +392,14 @@ func NewServer(poolSize int) (*Server, error) {
 		return nil, err
 	}
 
+	redisClient := redis.NewClient(&redis.Options{
+		Addr: "10.1.2.100:6379",
+	})
+
 	s := &Server{
-		pool: pool,
-		router: mux.NewRouter(),
+		pool:        pool,
+		router:      mux.NewRouter(),
+		redisClient: redisClient,
 	}
 	s.setupRoutes()
 	return s, nil
@@ -402,6 +411,30 @@ func (s *Server) setupRoutes() {
 	s.router.HandleFunc("/api/v1/analyze", s.analyzeHandler).Methods("POST")
 	s.router.HandleFunc("/api/v1/evaluate", s.evaluateHandler).Methods("POST")
 	s.router.HandleFunc("/ws", s.wsHandler)
+}
+
+func (s *Server) getCache(ctx context.Context, fen string, depth, multipv int) (*AnalyzeResponse, error) {
+	hash := sha256.Sum256([]byte(fen))
+	key := fmt.Sprintf("eval:%s:%d:%d", hex.EncodeToString(hash[:]), depth, multipv)
+	data, err := s.redisClient.Get(ctx, key).Result()
+	if err != nil {
+		return nil, err
+	}
+	var resp AnalyzeResponse
+	if err := json.Unmarshal([]byte(data), &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+func (s *Server) setCache(ctx context.Context, fen string, depth, multipv int, resp *AnalyzeResponse) error {
+	hash := sha256.Sum256([]byte(fen))
+	key := fmt.Sprintf("eval:%s:%d:%d", hex.EncodeToString(hash[:]), depth, multipv)
+	data, err := json.Marshal(resp)
+	if err != nil {
+		return err
+	}
+	return s.redisClient.Set(ctx, key, data, 7*24*time.Hour).Err()
 }
 
 func (s *Server) docsHandler(w http.ResponseWriter, r *http.Request) {
@@ -488,10 +521,17 @@ func (s *Server) analyzeHandler(w http.ResponseWriter, r *http.Request) {
 		multipv = 10
 	}
 
+	// Check cache
+	ctx := r.Context()
+	if cached, err := s.getCache(ctx, req.FEN, depth, multipv); err == nil {
+		writeJSON(w, http.StatusOK, cached)
+		return
+	}
+
 	engine := s.pool.Get()
 	defer s.pool.Put(engine)
 
-	ctx, cancel := context.WithTimeout(r.Context(), time.Duration(movetime+5000)*time.Millisecond)
+	analysisCtx, cancel := context.WithTimeout(ctx, time.Duration(movetime+5000)*time.Millisecond)
 	defer cancel()
 
 	type result struct {
@@ -513,11 +553,15 @@ func (s *Server) analyzeHandler(w http.ResponseWriter, r *http.Request) {
 			Ponder:      getString(analysis, "ponder"),
 			Evaluations: getEvaluations(analysis),
 		}
+
+		// Store in cache
+		s.setCache(context.Background(), req.FEN, depth, multipv, resp)
+
 		resultChan <- result{resp, nil}
 	}()
 
 	select {
-	case <-ctx.Done():
+	case <-analysisCtx.Done():
 		writeJSON(w, http.StatusGatewayTimeout, AnalyzeResponse{Error: "Analysis timeout"})
 	case r := <-resultChan:
 		if r.err != nil {
@@ -574,6 +618,13 @@ func (s *Server) wsHandler(w http.ResponseWriter, r *http.Request) {
 			multipv = defaultMultiPV
 		}
 
+		// Check cache
+		ctx := context.Background()
+		if cached, err := s.getCache(ctx, req.FEN, depth, multipv); err == nil {
+			conn.WriteJSON(cached)
+			continue
+		}
+
 		analysis, err := engine.AnalyzePosition(req.FEN, depth, movetime, multipv)
 		if err != nil {
 			conn.WriteJSON(map[string]string{"error": err.Error()})
@@ -586,12 +637,17 @@ func (s *Server) wsHandler(w http.ResponseWriter, r *http.Request) {
 			Ponder:      getString(analysis, "ponder"),
 			Evaluations: getEvaluations(analysis),
 		}
+
+		// Store in cache
+		s.setCache(ctx, req.FEN, depth, multipv, &resp)
+
 		conn.WriteJSON(resp)
 	}
 }
 
 func (s *Server) Close() {
 	s.pool.Close()
+	s.redisClient.Close()
 }
 
 func (s *Server) Router() http.Handler {

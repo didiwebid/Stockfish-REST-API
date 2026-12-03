@@ -10,6 +10,7 @@ A high-performance REST API and WebSocket service for Stockfish chess engine ana
 - **Mate Detection** - Returns mate scores when found
 - **Engine Pool** - Concurrent request handling with multiple Stockfish instances
 - **Auto-recovery** - Automatically restarts crashed engines
+- **Redis Caching** - Fast retrieval of previously analyzed positions
 - **CORS Enabled** - Cross-origin requests supported
 - **Nginx Reverse Proxy** - Production-ready with WebSocket support
 
@@ -103,16 +104,32 @@ asyncio.run(analyze())
 Environment variables:
 - `STOCKFISH_POOL_SIZE` - Number of Stockfish engines (default: 4)
 - `PORT` - Server port (default: 57015)
+- `REDIS_ADDR` - Redis server address (default: 10.1.2.100:6379)
 
 ## Architecture
 
 ```
-Client → Nginx (port 80) → Go API (port 57015) → Stockfish Engine Pool
+Client → Nginx (port 80) → Go API (port 57015) → [Redis Cache] → Stockfish Engine Pool
 ```
 
 - **Nginx** handles TLS, rate limiting, and WebSocket proxying
-- **Go API** manages engine pool, request routing, and UCI communication
+- **Go API** manages engine pool, request routing, UCI communication, and Redis caching
 - **Stockfish** processes run as persistent UCI engines
+- **Redis** stores evaluation results to reduce redundant engine computations
+
+## Build and Deploy
+
+```bash
+# Build the application
+cd src
+go build -o stockfish-api main.go
+
+# Copy binary to deployment directory
+cp stockfish-api /usr/local/bin/
+
+# Restart the service
+systemctl restart stockfish-api
+```
 
 ## Systemd Service
 
@@ -125,7 +142,8 @@ systemctl logs -u stockfish-api -f
 ## Requirements
 
 - Stockfish binary at `/opt/stockfish/stockfish`
-- Go 1.21+
+- Redis server
+- Go 1.26+
 - Nginx
 - Linux (systemd)
 
